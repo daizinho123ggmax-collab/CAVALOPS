@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OPINEAQUI — Crítica inteligente, sem perseguição</title>
+    <meta
+      name="description"
+      content="Plataforma de relatos anônimos sobre experiências de atendimento, produtos e ambientes."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg-1: #060910;
+        --bg-2: #0d1322;
+        --card: #121826;
+        --card-border: #25304a;
+        --text: #f4f7ff;
+        --muted: #b5c1da;
+        --accent-1: #61d9ff;
+        --accent-2: #7bf6c8;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, Arial, sans-serif;
+        color: var(--text);
+        background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      }
+
+      .container {
+        width: min(1080px, 92vw);
+        margin: 0 auto;
+        padding: 28px 0 56px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 18px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 20px;
+      }
+
+      .stack { display: grid; gap: 20px; }
+      .muted { color: var(--muted); }
+
+      input, textarea, select, button {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #2c3d62;
+        background: #0c1322;
+        color: #edf2ff;
+        padding: 10px 12px;
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+        font-weight: 700;
+        color: #071018;
+        background: linear-gradient(90deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      }
+
+      .post {
+        border: 1px solid #263451;
+        border-radius: 12px;
+        padding: 12px;
+        background: #0f1628;
+      }
+
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header style="margin-bottom: 24px">
+        <span style="color:#74d4ff;font-weight:700;letter-spacing:.06em">OPINEAQUI</span>
+        <h1 style="margin:8px 0 10px;font-size:clamp(2rem,3.8vw,2.5rem)">Crítica inteligente, sem perseguição.</h1>
+        <p class="muted" style="max-width: 720px">
+          Compartilhe relatos anônimos sobre atendimento, produtos e ambientes. Não cite nomes de pessoas,
+          documentos ou dados privados.
+        </p>
+      </header>
+
+      <section class="card" style="margin-bottom:20px">
+        <h2 style="margin-top:0">Regras rápidas</h2>
+        <ul class="muted" style="margin:0;padding-left:18px;line-height:1.5">
+          <li>✅ Relate o que viveu, sem expor pessoas físicas.</li>
+          <li>✅ Foque em fatos e experiência.</li>
+          <li>❌ Proibido nome completo, telefone, endereço, @ e acusações sem prova.</li>
+        </ul>
+      </section>
+
+      <section class="layout">
+        <div class="stack">
+          <form id="post-form" class="card">
+            <h2 style="margin-top:0">Novo desabafo anônimo</h2>
+            <div class="stack" style="gap:10px">
+              <input id="title" placeholder="Título da experiência" required />
+              <textarea id="report" rows="5" placeholder="Descreva o que aconteceu (sem dados pessoais)." required></textarea>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+                <select id="category">
+                  <option>Atendimento</option>
+                  <option>Produto</option>
+                  <option>Ambiente</option>
+                </select>
+                <input id="city" placeholder="Cidade" required />
+                <input id="score" type="number" min="0" max="10" value="5" required />
+              </div>
+              <button type="submit">Publicar relato</button>
+            </div>
+          </form>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <h2 style="margin:0">Feed de opiniões</h2>
+              <select id="feed-filter" style="max-width:220px">
+                <option>Todos</option>
+                <option>Atendimento</option>
+                <option>Produto</option>
+                <option>Ambiente</option>
+              </select>
+            </div>
+            <div id="feed" class="stack" style="gap:12px;margin-top:14px"></div>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="card">
+            <h3 style="margin-top:0">Ranking por categoria</h3>
+            <ol id="ranking" class="muted" style="margin:0;padding-left:18px"></ol>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0">Moderação</h3>
+            <p class="muted" style="margin-top:0">
+              Conteúdos podem ser denunciados e removidos. O foco é comportamento e experiência, não perseguição.
+            </p>
+            <button type="button">Abrir painel de denúncias</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const initialPosts = [
+        {
+          id: 1,
+          title: 'Fila muito lenta no atendimento',
+          report: 'Demorou quase 1h para resolver algo simples. A equipe foi educada, mas faltava organização.',
+          category: 'Atendimento',
+          score: 3,
+          city: 'São Paulo',
+          createdAt: 'Hoje, 09:12'
+        },
+        {
+          id: 2,
+          title: 'Produto bom, entrega ruim',
+          report: 'A qualidade foi ótima, porém o prazo não foi cumprido e faltou comunicação durante o atraso.',
+          category: 'Produto',
+          score: 6,
+          city: 'Recife',
+          createdAt: 'Ontem, 18:40'
+        },
+        {
+          id: 3,
+          title: 'Ambiente agradável e limpo',
+          report: 'O espaço era confortável e organizado. Boa experiência para trabalhar durante a tarde.',
+          category: 'Ambiente',
+          score: 8,
+          city: 'Curitiba',
+          createdAt: 'Ontem, 11:04'
+        }
+      ];
+
+      const storeKey = 'opineaqui_posts_v1';
+      const posts = JSON.parse(localStorage.getItem(storeKey) || 'null') || initialPosts;
+
+      const feed = document.getElementById('feed');
+      const ranking = document.getElementById('ranking');
+      const feedFilter = document.getElementById('feed-filter');
+
+      function save() {
+        localStorage.setItem(storeKey, JSON.stringify(posts));
+      }
+
+      function renderFeed() {
+        const filter = feedFilter.value;
+        const list = filter === 'Todos' ? posts : posts.filter((p) => p.category === filter);
+        feed.innerHTML = list
+          .map((post) => `
+            <article class="post">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong>${post.title}</strong>
+                <span style="color:#7fd7ff">Nota ${post.score}/10</span>
+              </div>
+              <p class="muted" style="margin-bottom:8px">${post.report}</p>
+              <small style="color:#91a2c7">${post.category} • ${post.city} • ${post.createdAt}</small>
+            </article>
+          `)
+          .join('');
+      }
+
+      function renderRanking() {
+        const categories = ['Atendimento', 'Produto', 'Ambiente'];
+        const rank = categories
+          .map((category) => {
+            const values = posts.filter((p) => p.category === category).map((p) => Number(p.score));
+            const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+            return { category, avg };
+          })
+          .sort((a, b) => b.avg - a.avg);
+
+        ranking.innerHTML = rank
+          .map((entry, idx) => `<li style="margin-bottom:8px">#${idx + 1} ${entry.category} — média ${entry.avg.toFixed(1)}</li>`)
+          .join('');
+      }
+
+      document.getElementById('post-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const title = document.getElementById('title').value.trim();
+        const report = document.getElementById('report').value.trim();
+        const city = document.getElementById('city').value.trim();
+        const category = document.getElementById('category').value;
+        const score = Number(document.getElementById('score').value);
+
+        const blocked = /(nome|cpf|telefone|instagram|@|rua|avenida)\s*[:=]?/i;
+        if (blocked.test(title) || blocked.test(report)) {
+          alert('Evite dados pessoais. Fale apenas da experiência.');
+          return;
+        }
+
+        posts.unshift({
+          id: Date.now(),
+          title,
+          report,
+          city,
+          category,
+          score: Math.min(10, Math.max(0, score)),
+          createdAt: 'Agora'
+        });
+
+        save();
+        renderFeed();
+        renderRanking();
+        event.target.reset();
+        document.getElementById('score').value = 5;
+      });
+
+      feedFilter.addEventListener('change', renderFeed);
+      renderFeed();
+      renderRanking();
+    </script>
+  </body>
+</html>
