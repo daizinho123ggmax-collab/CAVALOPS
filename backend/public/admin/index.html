@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel Admin MMORPG</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #111; color: #eee; }
+    input, button { margin: 4px; padding: 8px; }
+    .card { border: 1px solid #444; padding: 12px; margin-top: 8px; }
+    #adminArea { display: none; }
+    pre { background: #222; padding: 8px; max-height: 220px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Painel do Administrador</h1>
+  <div id="loginArea" class="card">
+    <h3>Login (somente usuário <code>hero</code>)</h3>
+    <input id="username" placeholder="username" value="hero" />
+    <input id="password" type="password" placeholder="password" />
+    <button onclick="login()">Entrar</button>
+    <p id="loginMsg"></p>
+  </div>
+
+  <div id="adminArea">
+    <div class="card">
+      <h3>Criar Item</h3>
+      <input id="itemName" placeholder="Nome do item" />
+      <input id="itemRarity" placeholder="Raridade" value="epic" />
+      <button onclick="createItem()">Criar</button>
+    </div>
+
+    <div class="card">
+      <h3>Banir jogador</h3>
+      <input id="banUserId" placeholder="ID do jogador" />
+      <button onclick="banPlayer()">Banir</button>
+    </div>
+
+    <div class="card">
+      <h3>Teleportar jogador</h3>
+      <input id="tpUserId" placeholder="ID" />
+      <input id="tpZone" placeholder="Zona" value="cidade" />
+      <input id="tpX" placeholder="X" value="10" />
+      <input id="tpY" placeholder="Y" value="20" />
+      <button onclick="teleport()">Teleportar</button>
+    </div>
+
+    <div class="card">
+      <h3>Editar status</h3>
+      <input id="stUserId" placeholder="ID" />
+      <input id="stHp" placeholder="HP" value="200" />
+      <input id="stMp" placeholder="MP" value="150" />
+      <button onclick="editStatus()">Salvar status</button>
+    </div>
+
+    <div class="card">
+      <h3>Spawnar NPC</h3>
+      <input id="npcName" placeholder="Nome NPC" value="Guardião" />
+      <input id="npcZone" placeholder="Zona" value="dungeon" />
+      <button onclick="spawnNpc()">Spawnar</button>
+    </div>
+
+    <div class="card">
+      <h3>Logs administrativos</h3>
+      <button onclick="loadLogs()">Atualizar logs</button>
+      <pre id="logs"></pre>
+    </div>
+  </div>
+
+<script>
+  let token = '';
+  async function api(path, method='GET', body) {
+    const res = await fetch(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    return res.json();
+  }
+
+  async function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const data = await api('/api/auth/login', 'POST', { username, password });
+    if (!data.token || username !== 'hero') {
+      document.getElementById('loginMsg').innerText = data.error || 'Acesso negado';
+      return;
+    }
+    token = data.token;
+    document.getElementById('loginArea').style.display = 'none';
+    document.getElementById('adminArea').style.display = 'block';
+  }
+
+  async function createItem() {
+    alert(JSON.stringify(await api('/api/admin/items', 'POST', {
+      itemName: itemName.value, rarity: itemRarity.value
+    })));
+  }
+  async function banPlayer() { alert(JSON.stringify(await api(`/api/admin/ban/${banUserId.value}`, 'POST'))); }
+  async function teleport() {
+    alert(JSON.stringify(await api(`/api/admin/teleport/${tpUserId.value}`, 'POST', {
+      x_pos: Number(tpX.value), y_pos: Number(tpY.value), zone: tpZone.value
+    })));
+  }
+  async function editStatus() {
+    alert(JSON.stringify(await api(`/api/admin/status/${stUserId.value}`, 'PATCH', {
+      hp: Number(stHp.value), mp: Number(stMp.value)
+    })));
+  }
+  async function spawnNpc() {
+    alert(JSON.stringify(await api('/api/admin/spawn-npc', 'POST', {
+      name: npcName.value, zone: npcZone.value
+    })));
+  }
+  async function loadLogs() {
+    logs.textContent = JSON.stringify(await api('/api/admin/logs'), null, 2);
+  }
+</script>
+</body>
+</html>
