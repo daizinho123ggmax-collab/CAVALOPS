@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Copy of MythicCards - Ultimate Collection",
+  "description": "A premium card collection platform with rarity tiers, owner limits, and a powerful administrative suite.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
